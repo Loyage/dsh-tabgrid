@@ -6,6 +6,19 @@ import { test } from 'node:test';
 const source = readFileSync(new URL('./client.js', import.meta.url), 'utf8');
 const { controls, visit, validCount, candidates } = Function(source.slice(source.indexOf('function current('), source.indexOf('function keyboard(')) + 'return { controls, visit, validCount, candidates };')();
 
+test('TabGrid preserves old preferences and prefers new values', () => {
+  const values = new Map();
+  const read = Function('localStorage', source.slice(source.indexOf('function readPreference('), source.indexOf('const zh =')) + 'return readPreference;')({getItem:key=>values.get(key) ?? null});
+  for (const [field,value] of [['visits','["B","A"]'],['count','6'],['badges','off']]) {
+    const key = `dsh-tabgrid.${field}.v1`;
+    assert.equal(read(key),null);
+    values.set(`local.session-glance.${field}.v1`,value);
+    assert.equal(read(key),value);
+    values.set(key,'new');
+    assert.equal(read(key),'new');
+  }
+});
+
 test('local text drafts and independent task status', () => {
   const values = new Map();
   const {hasDraft,taskLabel} = Function('localStorage', source.slice(source.indexOf('function hasDraft('), source.indexOf('function visit(')) + 'return {hasDraft,taskLabel};')({getItem:key=>values.get(key)});

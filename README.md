@@ -24,7 +24,7 @@
 
 ## 状态标签
 
-**设置 → 通用 → 交互 → TabGrid 状态标签** 默认开启。卡片可同时显示「草稿」和一种任务状态。「待处理」表示等待用户操作，优先于「运行中」；完成后可显示「未读」或「异常」。空闲时不显示任务标签。
+**设置 → 通用 → 交互 → TabGrid 状态标签** 默认开启。卡片可同时显示「草稿」和一种任务状态。旋转圆环表示任务运行中，系统开启减弱动态效果时圆环静止。等待用户操作时显示「待处理」而非圆环，完成后可显示「未读」或「异常」。空闲时不显示任务标签。
 
 切换时检查候选会话在本机已保存的文字草稿。最近访问过但尚未发送第一条消息的会话，若有文字草稿也会列入网格。空白文字、仅附件或尚未保存的输入不会标记。不保存或上传草稿内容，关闭标签后不读取草稿。
 
@@ -34,7 +34,11 @@
 2. 在 DSH 的「插件 → 添加插件」中选择含 `package.json` 的项目根目录。安装后保留该目录。
 3. 打开两个会话，按 Ctrl+Tab 测试往返切换。若浏览器或其他插件占用 Ctrl+Tab，可改用 Ctrl 加反引号键。数字键只在切换期间生效。
 
-适配 DSH 0.3.0-rc.2，沿用 `@local/session-glance` 标识。草稿识别依赖此版本的本地存储格式。运行 `node --test controls.test.mjs` 可检查切换逻辑与状态识别（开发环境为 Node.js 24）。
+作者：[Loyage](https://github.com/Loyage) · 仓库：[dsh-tabgrid](https://github.com/Loyage/dsh-tabgrid) · [反馈问题](https://github.com/Loyage/dsh-tabgrid/issues)
+
+从 1.2 或更早版本升级时，先在 DSH 中移除旧插件 `@local/session-glance`，再安装 `dsh-tabgrid`，避免重复响应快捷键。在同一客户端中会继续读取旧版访问顺序、显示数量和标签偏好。
+
+适配 DSH 0.3.0-rc.2。草稿识别依赖此版本的本地存储格式。运行 `node --test controls.test.mjs` 可检查切换逻辑与状态识别（开发环境为 Node.js 24）。
 
 本项目公开展示源码，未授予开源许可（`UNLICENSED`）。
 
@@ -43,6 +47,8 @@
 插件从 DSH 的会话列表读取标题、目录、运行状态等信息，不读取历史聊天正文，不发起外部请求或模型调用。浏览器本地存储保留最近 40 个会话 ID、显示数量和状态标签偏好。停用后快捷键和设置项移除，已保存的本地偏好保留。插件不修改会话内容，也不停止后台任务。
 
 ## English
+
+Upgrading from 1.2 or earlier? Remove `@local/session-glance` in DSH before installing `dsh-tabgrid`. The new version reads the previous visit order and preferences in the same client.
 
 Download and extract the repository ZIP or clone this repository. In DeepSeek Harness, choose **Plugins → Add plugin** and select the folder containing `package.json`. Keep the folder in place. No build step is required. Tested against DSH 0.3.0-rc.2. The source is public but not open-source licensed.
 

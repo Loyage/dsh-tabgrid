@@ -1,6 +1,10 @@
 {
-  "name": "@local/session-glance",
-  "version": "1.2.0",
+  "name": "dsh-tabgrid",
+  "version": "1.3.0",
+  "author": "Loyage",
+  "repository": { "type": "git", "url": "git+https://github.com/Loyage/dsh-tabgrid.git" },
+  "homepage": "https://github.com/Loyage/dsh-tabgrid#readme",
+  "bugs": { "url": "https://github.com/Loyage/dsh-tabgrid/issues" },
   "displayName": "TabGrid · 会话速切",
   "description": "TabGrid — a keyboard-first recent session switcher for DeepSeek Harness. Tap Ctrl+Tab to go back or hold to choose a numbered title card.",
   "keywords": ["deepseek-harness", "dsh-plugin", "tabgrid", "session-switcher", "ctrl-tab", "mru", "keyboard-navigation", "会话速切"],

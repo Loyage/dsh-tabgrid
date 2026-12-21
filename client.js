@@ -1,11 +1,15 @@
 window.__ModuleLoader__.load({
-  id: '@local/session-glance',
+  id: 'dsh-tabgrid',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
-    const storageKey = 'local.session-glance.visits.v1';
-    const countKey = 'local.session-glance.count.v1';
-    const badgesKey = 'local.session-glance.badges.v1';
+    const storageKey = 'dsh-tabgrid.visits.v1';
+    const countKey = 'dsh-tabgrid.count.v1';
+    const badgesKey = 'dsh-tabgrid.badges.v1';
+    function readPreference(key) {
+      // Read pre-1.3 preferences until the first write under the new name.
+      return localStorage.getItem(key) ?? localStorage.getItem(key.replace(/^dsh-tabgrid\./, 'local.session-glance.'));
+    }
     const zh = {
       draft: '草稿', pending: '待处理', unread: '未读', error: '异常',
       badges: 'TabGrid 状态标签', badgeHelp: '显示草稿和任务状态。切换时检查本地已保存的文字草稿，不另存或上传内容。',
@@ -177,6 +181,15 @@ window.__ModuleLoader__.load({
     };
     function badge(kind, t) {
       const tone = tones[kind];
+      if (kind === 'running') {
+        return h('svg', {
+          role: 'img', 'aria-label': t(kind), viewBox: '0 0 20 20', width: 19, height: 19,
+          fill: 'none', stroke: 'currentColor', strokeWidth: 2.4,
+          style: { color: tone, flexShrink: 0, display: 'block' },
+        },
+        h('circle', { cx: 10, cy: 10, r: 7, opacity: 0.2 }),
+        h('path', { className: 'tabgrid-running-arc', d: 'M10 3a7 7 0 0 1 6.06 10.5', strokeLinecap: 'round' }));
+      }
       return h('span', { style: {
         ...clip, fontWeight: 600, fontSize: 11, lineHeight: '17px', borderRadius: 6, padding: '0 6px',
         color: `color-mix(in srgb, ${tone} 58%, var(--dsw-alias-label-primary))`,
@@ -200,6 +213,12 @@ window.__ModuleLoader__.load({
       const compact = useMediaQuery(`(max-height: ${Math.ceil((150 + bands * 112) / 0.94)}px)`);
       const height = `clamp(54px, calc((94vh - 150px) / ${bands}), 152px)`;
       return h('div', { style: { ...frame, width: `min(94vw, ${cols * 262 + 28}px)` } },
+        h('style', null, `
+          @keyframes tabgrid-running-spin { to { transform: rotate(1turn); } }
+          @media (prefers-reduced-motion: no-preference) {
+            .tabgrid-running-arc { transform-origin: 50% 50%; transform-box: view-box; animation: tabgrid-running-spin 1s linear infinite; }
+          }
+        `),
         h('div', { style: { display: 'flex', justifyContent: 'space-between', marginBottom: 12, color: secondary } },
           h('span', null, t('recent')), h('span', { role: 'status', style: clip }, selection.invalid ? t('invalid') :
             h(React.Fragment, null,
@@ -231,11 +250,11 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale', 'sessions', 'workspaces', 'uiWorkspace', 'uiResponsive', 'uiSession.sessionStatus'],
       apply(ctx) {
-        ctx.effect(() => ctx.locale.register('sessionGlance', { zh, en, ja: en, es: en, fr: en, de: en, ru: en, pt: en }));
-        const t = ctx.locale.bind('sessionGlance');
+        ctx.effect(() => ctx.locale.register('tabGrid', { zh, en, ja: en, es: en, fr: en, de: en, ru: en, pt: en }));
+        const t = ctx.locale.bind('tabGrid');
         let fallback = 8;
         function getCount() {
-          try { return validCount(localStorage.getItem(countKey) ?? fallback); } catch { return fallback; }
+          try { return validCount(readPreference(countKey) ?? fallback); } catch { return fallback; }
         }
         function Preference() {
           const [count, setCount] = React.useState(getCount);
@@ -253,7 +272,7 @@ window.__ModuleLoader__.load({
         let localBadges;
         function showBadges() {
           if (localBadges !== undefined) return localBadges;
-          try { return localStorage.getItem(badgesKey) !== 'off'; } catch { return true; }
+          try { return readPreference(badgesKey) !== 'off'; } catch { return true; }
         }
         function BadgePreference() {
           const [enabled, setEnabled] = React.useState(showBadges);
@@ -270,12 +289,12 @@ window.__ModuleLoader__.load({
               },
             }));
         }
-        function Glance({ useSessions, useSessionStatus, useMediaQuery }) {
+        function TabGrid({ useSessions, useSessionStatus, useMediaQuery }) {
           const active = useSessions(current);
           const history = React.useRef(null);
           if (!history.current) {
             try {
-              history.current = [...new Set(JSON.parse(localStorage.getItem(storageKey) || '[]').filter(x => typeof x === 'string'))].slice(0, 40);
+              history.current = [...new Set(JSON.parse(readPreference(storageKey) || '[]').filter(x => typeof x === 'string'))].slice(0, 40);
             } catch { history.current = []; }
           }
           React.useLayoutEffect(() => {
@@ -290,9 +309,9 @@ window.__ModuleLoader__.load({
             h(Grid, { t, selection, useSessions, useSessionStatus, useMediaQuery, badges: showBadges() });
         }
         const item = 'settings.general.group.interaction.item';
-        ctx.slots.inject(item, () => ctx.slots.register({ name: item, id: 'session-glance-count', label: () => t('setting'), order: 31 }, Preference));
-        ctx.slots.inject(item, () => ctx.slots.register({ name: item, id: 'session-glance-badges', label: () => t('badges'), order: 32 }, BadgePreference));
-        ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'local-session-glance', order: 84 }, Glance));
+        ctx.slots.inject(item, () => ctx.slots.register({ name: item, id: 'dsh-tabgrid-count', label: () => t('setting'), order: 31 }, Preference));
+        ctx.slots.inject(item, () => ctx.slots.register({ name: item, id: 'dsh-tabgrid-badges', label: () => t('badges'), order: 32 }, BadgePreference));
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'dsh-tabgrid', order: 85 }, TabGrid));
       },
     };
   },
