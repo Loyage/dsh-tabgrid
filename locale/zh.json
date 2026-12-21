@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "TabGrid · 会话速切",
+    "description": "快按 Ctrl+Tab 返回上次查看的会话，保持 Ctrl 不放可展开网格。Tab 或 Shift+Tab 移动，数字直选（0 当前，1 上一个），松开 Ctrl 切换，Esc 取消。备用键为 Ctrl+反引号。在「设置 → 通用 → 交互」调整 TabGrid 显示数量（2–10，默认 8）或关闭 TabGrid 状态标签。开启状态标签后，切换时检查本地文字草稿，不另存或上传内容。仅保存会话 ID 顺序和偏好，不调用模型。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

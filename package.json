@@ -1,0 +1,18 @@
+{
+  "name": "@local/session-glance",
+  "version": "1.2.0",
+  "displayName": "TabGrid · 会话速切",
+  "description": "TabGrid — a keyboard-first recent session switcher for DeepSeek Harness. Tap Ctrl+Tab to go back or hold to choose a numbered title card.",
+  "keywords": ["deepseek-harness", "dsh-plugin", "tabgrid", "session-switcher", "ctrl-tab", "mru", "keyboard-navigation", "会话速切"],
+  "license": "UNLICENSED",
+  "engines": { "dsh": "^0.3.0-rc.2" },
+  "scripts": { "test": "node --test controls.test.mjs" },
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.js", "./client": "./client.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale/*.json", "icon.svg", "docs", "README.md", "CHANGELOG.md", "controls.test.mjs"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-workspace"] }
+  }
+}
